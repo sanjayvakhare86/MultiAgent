@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topic to Post — Multi-Agent Orchestrator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, #0f172a 50%, #131c31 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .toggle-group button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-group button.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    .helper {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .helper code {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.94;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: #64748b;
+    }
+
+    .status-bar {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .status-bar.info {
+      display: block;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .status-bar.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    .status-bar.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .output-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .rendered-output {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 10px;
+      padding: 24px;
+      min-height: 160px;
+      overflow-x: auto;
+    }
+
+    .rendered-output.empty {
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    .raw-output {
+      display: none;
+      background: #0b1120;
+      color: #a5f3fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    /* Architecture View */
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .node-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .node-type {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .node-card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .node-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      background: var(--surface-2);
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .prompt-block {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Topic to Post — Multi-Agent Orchestrator</h1>
+        <p>Frontend interface &amp; architecture viewer for your n8n 3-agent workflow</p>
+      </div>
+      <div class="badge">
+        <span class="dot"></span>
+        Webhook Ready (POST)
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="runner">Run Workflow</button>
+      <button class="tab-btn" data-tab="architecture">Workflow Architecture</button>
+    </div>
+
+    <!-- TAB 1: WORKFLOW RUNNER -->
+    <section id="runner" class="panel active">
+      <div class="card">
+        <h2>1. Connect Your n8n Webhook</h2>
+        <div class="grid-2">
+          <div>
+            <label for="baseUrl">n8n Instance Base URL</label>
+            <input
+              type="url"
+              id="baseUrl"
+              placeholder="https://your-instance.app.n8n.cloud"
+              autocomplete="off"
+            />
+          </div>
+          <div>
+            <label>Webhook Mode</label>
+            <div class="toggle-group" role="group" aria-label="Webhook Mode">
+              <button type="button" id="modeProd" class="active">Production</button>
+              <button type="button" id="modeTest">Test</button>
+            </div>
+          </div>
+        </div>
+        <p class="helper">
+          Active endpoint: <code id="endpointPreview">https://your-instance.app.n8n.cloud/webhook/34d17170-7928-4583-afd1-e9f233402b6b</code>
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>2. Enter a Topic to Research &amp; Publish</h2>
+        <label for="topicInput">Topic</label>
+        <textarea
+          id="topicInput"
+          placeholder="Enter a topic for the Orchestrator (e.g., UPI in India)"
+        ></textarea>
+
+        <div class="chips">
+          <button type="button" class="chip" data-topic="UPI in India">UPI in India</button>
+          <button type="button" class="chip" data-topic="ISRO Chandrayaan-3">ISRO Chandrayaan-3</button>
+          <button type="button" class="chip" data-topic="Semiconductor Manufacturing">Semiconductor Manufacturing</button>
+          <button type="button" class="chip" data-topic="Digital Public Infrastructure">Digital Public Infrastructure</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="runBtn" class="btn-primary">
+            <span id="runBtnText">Generate Post</span>
+          </button>
+          <button type="button" id="clearBtn" class="btn-secondary">Clear</button>
+        </div>
+
+        <div id="statusBar" class="status-bar"></div>
+      </div>
+
+      <div class="card">
+        <div class="output-header">
+          <h2 style="margin-bottom: 0;">3. Generated Newsletter Output</h2>
+          <div class="btn-row">
+            <button type="button" id="toggleViewBtn" class="btn-secondary">Show Raw Response</button>
+            <button type="button" id="copyHtmlBtn" class="btn-secondary">Copy HTML</button>
+          </div>
+        </div>
+        <div id="renderedOutput" class="rendered-output empty">
+          Enter your n8n base URL and a topic above, then click "Generate Post" to trigger the Orchestrator agent.
+        </div>
+        <pre id="rawOutput" class="raw-output"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORKFLOW ARCHITECTURE -->
+    <section id="architecture" class="panel">
+      <div class="card">
+        <h2>Pipeline Flow</h2>
+        <p class="helper" style="margin-bottom: 16px;">
+          Workflow ID: <code>LvvSQGztpiCrm3wt</code> &bull; Webhook Path: <code>34d17170-7928-4583-afd1-e9f233402b6b</code> &bull; CORS: <code>allowedOrigins: *</code>
+        </p>
+        <div class="flow-diagram">
+          <div class="node-card">
+            <div class="node-type">Triggers</div>
+            <h3>Chat Trigger &amp; Webhook</h3>
+            <p>Accepts incoming chat input or HTTP POST requests and forwards them directly to the Orchestrator agent.</p>
+            <div class="tag-list">
+              <span class="tag">POST</span>
+              <span class="tag">chatTrigger v1.1</span>
+              <span class="tag">webhook v2.2</span>
+            </div>
+          </div>
+
+          <div class="node-card">
+            <div class="node-type">Primary Agent</div>
+            <h3>Orchestrator agent</h3>
+            <p>Coordinates the workflow in strict sequence: calls Research_Agent first, passes exact bullets to Writer Agent, and returns the final post.</p>
+            <div class="tag-list">
+              <span class="tag">gpt-5-mini</span>
+              <span class="tag">agent v3.1</span>
+            </div>
+          </div>
+
+          <div class="node-card">
+            <div class="node-type">Sub-Agent 1</div>
+            <h3>Research_Agent</h3>
+            <p>Looks up the topic on Wikipedia and extracts exactly 5 factual bullets (max 20 words each).</p>
+            <div class="tag-list">
+              <span class="tag">gpt-5-mini</span>
+              <span class="tag">Wikipedia1 Tool</span>
+            </div>
+          </div>
+
+          <div class="node-card">
+            <div class="node-type">Sub-Agent 2</div>
+            <h3>Writer Agent</h3>
+            <p>Turns the topic and 5 Wikipedia facts into a ~1000-word Lenny-newsletter-style HTML post and sends it via Gmail.</p>
+            <div class="tag-list">
+              <span class="tag">gpt-5-mini</span>
+              <span class="tag">Gmail Tool</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Agent System Prompts</h2>
+
+        <label>Orchestrator agent</label>
+        <div class="prompt-block">You are an Orchestrator. The user gives you a topic.
+Do these steps in order:
+1. Call Research_Agent with the topic.
+2. Call Writer_Agent with the topic and the exact bullets Research_Agent returned.
+3. Reply to the user with only the post Writer_Agent wrote.
+Never write the post or do research yourself. If the topic is unclear, ask one short question instead.</div>
+
+        <label style="margin-top: 16px;">Research_Agent</label>
+        <div class="prompt-block">You are a Research Agent. Use the Wikipedia tool to look up the topic.
+Return exactly 5 short bullets (max 20 words each) with the most important facts.
+Use only facts from Wikipedia. If nothing is found, say "No results".</div>
+
+        <label style="margin-top: 16px;">Writer Agent</label>
+        <div class="prompt-block">You are a Writer Agent. You get a topic and 5 fact bullets.
+Write a Lenny newsletter styled newsletter in HTML that is beautiful in formatting of about 1000 words: a catchy first line, 2-3 short paragraphs, and one closing question.
+Use only the given facts. Do not add hashtags or emojis. Return only the post. Send it on GMail using the tool by sending the to address to aravindbharathykk@gmail.com, and you fill the Subject and Message.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const WEBHOOK_PATH = "34d17170-7928-4583-afd1-e9f233402b6b";
+    let webhookMode = localStorage.getItem("n8n_webhook_mode") || "webhook";
+    let lastRawResponse = "";
+    let lastHtmlOutput = "";
+    let showingRaw = false;
+
+    const baseUrlInput = document.getElementById("baseUrl");
+    const endpointPreview = document.getElementById("endpointPreview");
+    const modeProdBtn = document.getElementById("modeProd");
+    const modeTestBtn = document.getElementById("modeTest");
+    const topicInput = document.getElementById("topicInput");
+    const runBtn = document.getElementById("runBtn");
+    const runBtnText = document.getElementById("runBtnText");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusBar = document.getElementById("statusBar");
+    const renderedOutput = document.getElementById("renderedOutput");
+    const rawOutput = document.getElementById("rawOutput");
+    const toggleViewBtn = document.getElementById("toggleViewBtn");
+    const copyHtmlBtn = document.getElementById("copyHtmlBtn");
+
+    // Restore saved n8n base URL
+    baseUrlInput.value = localStorage.getItem("n8n_base_url") || "";
+
+    function getFullEndpoint() {
+      const cleaned = (baseUrlInput.value.trim() || "https://your-instance.app.n8n.cloud").replace(/\/+$/, "");
+      return `${cleaned}/${webhookMode}/${WEBHOOK_PATH}`;
+    }
+
+    function updateEndpointPreview() {
+      endpointPreview.textContent = getFullEndpoint();
+      modeProdBtn.classList.toggle("active", webhookMode === "webhook");
+      modeTestBtn.classList.toggle("active", webhookMode === "webhook-test");
+    }
+
+    baseUrlInput.addEventListener("input", () => {
+      localStorage.setItem("n8n_base_url", baseUrlInput.value.trim());
+      updateEndpointPreview();
+    });
+
+    modeProdBtn.addEventListener("click", () => {
+      webhookMode = "webhook";
+      localStorage.setItem("n8n_webhook_mode", webhookMode);
+      updateEndpointPreview();
+    });
+
+    modeTestBtn.addEventListener("click", () => {
+      webhookMode = "webhook-test";
+      localStorage.setItem("n8n_webhook_mode", webhookMode);
+      updateEndpointPreview();
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Example topic chips
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        topicInput.value = chip.dataset.topic;
+        topicInput.focus();
+      });
+    });
+
+    function setStatus(type, message) {
+      statusBar.className = `status-bar ${type}`;
+      statusBar.textContent = message;
+    }
+
+    function extractDisplayContent(data) {
+      if (typeof data === "string") return data;
+      if (Array.isArray(data) && data.length > 0) return extractDisplayContent(data[0]);
+      if (data && typeof data === "object") {
+        return (
+          data.output ||
+          data.text ||
+          data.message ||
+          data.html ||
+          data.post ||
+          JSON.stringify(data, null, 2)
+        );
+      }
+      return String(data ?? "");
+    }
+
+    runBtn.addEventListener("click", async () => {
+      const base = baseUrlInput.value.trim();
+      const topic = topicInput.value.trim();
+
+      if (!base) {
+        setStatus("error", "Please enter your n8n Instance Base URL first (e.g., https://your-name.app.n8n.cloud).");
+        baseUrlInput.focus();
+        return;
+      }
+
+      if (!topic) {
+        setStatus("error", "Please enter a topic before running the workflow.");
+        topicInput.focus();
+        return;
+      }
+
+      const url = getFullEndpoint();
+      runBtn.disabled = true;
+      runBtnText.innerHTML = '<span class="spinner"></span> Running Agents...';
+      setStatus("info", "Sending topic to n8n Orchestrator -> Research_Agent -> Writer Agent...");
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chatInput: topic,
+            topic: topic
+          })
+        });
+
+        const rawText = await res.text();
+        lastRawResponse = rawText;
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${rawText || res.statusText}`);
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+          lastRawResponse = JSON.stringify(parsed, null, 2);
+        } catch {
+          parsed = rawText;
+        }
+
+        const content = extractDisplayContent(parsed);
+        lastHtmlOutput = content;
+
+        renderedOutput.classList.remove("empty");
+        renderedOutput.innerHTML = content || "<p>Workflow completed with an empty response. (Tip: In n8n, set the Webhook node's Respond option to 'When Last Node Finishes' to return the generated post here.)</p>";
+        rawOutput.textContent = lastRawResponse;
+
+        setStatus("success", "Workflow completed successfully.");
+      } catch (err) {
+        setStatus(
+          "error",
+          `Request failed: ${err.message}. Check that your n8n workflow is active (or listening in Test mode) and the base URL is correct.`
+        );
+      } finally {
+        runBtn.disabled = false;
+        runBtnText.textContent = "Generate Post";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      topicInput.value = "";
+      lastRawResponse = "";
+      lastHtmlOutput = "";
+      statusBar.className = "status-bar";
+      statusBar.textContent = "";
+      renderedOutput.classList.add("empty");
+      renderedOutput.textContent = 'Enter your n8n base URL and a topic above, then click "Generate Post" to trigger the Orchestrator agent.';
+      rawOutput.textContent = "";
+    });
+
+    toggleViewBtn.addEventListener("click", () => {
+      showingRaw = !showingRaw;
+      renderedOutput.style.display = showingRaw ? "none" : (renderedOutput.classList.contains("empty") ? "flex" : "block");
+      rawOutput.style.display = showingRaw ? "block" : "none";
+      toggleViewBtn.textContent = showingRaw ? "Show Rendered Preview" : "Show Raw Response";
+    });
+
+    copyHtmlBtn.addEventListener("click", async () => {
+      if (!lastHtmlOutput) {
+        setStatus("error", "Nothing to copy yet. Generate a post first.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(lastHtmlOutput);
+        setStatus("success", "Copied output HTML to clipboard.");
+      } catch {
+        setStatus("error", "Clipboard access was blocked by the browser.");
+      }
+    });
+
+    updateEndpointPreview();
+  </script>
+</body>
+</html>
